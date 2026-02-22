@@ -1,0 +1,26 @@
+package uniandes.dpoo.aerolinea.modelo.cliente;
+
+public class ClienteNatural extends Cliente {
+	
+	private String nombre;
+	static String NATURAL ="natural";
+	
+
+
+	public ClienteNatural(String nombre) {
+		super();
+		this.nombre = nombre;
+	}
+
+	@Override
+	String getIdentificador() {
+		
+		return nombre;
+	}
+
+	@Override
+	String getTipoCliente() {
+		return NATURAL;
+	}
+
+}
