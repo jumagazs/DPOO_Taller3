@@ -13,13 +13,13 @@ public class ClienteNatural extends Cliente {
 	}
 
 	@Override
-	String getIdentificador() {
+	public String getIdentificador() {
 		
 		return nombre;
 	}
 
 	@Override
-	String getTipoCliente() {
+	public String getTipoCliente() {
 		return NATURAL;
 	}
 
