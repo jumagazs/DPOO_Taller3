@@ -4,6 +4,7 @@ import java.util.HashMap;
 import uniandes.dpoo.aerolinea.tiquetes.*;
 import uniandes.dpoo.aerolinea.modelo.tarifas.*;
 import uniandes.dpoo.aerolinea.modelo.cliente.*;
+import uniandes.dpoo.aerolinea.exceptions.*;
 
 public class Vuelo {
 	
@@ -14,7 +15,7 @@ public class Vuelo {
 	
 	public Vuelo(Ruta ruta, String fecha, Avion avions) {
 		super();
-		this.avion = avion;
+		this.avion = avions;
 		this.fecha = fecha;
 		this.ruta = ruta;
 		this.tiquetes = new HashMap<String, Tiquete>();
@@ -40,18 +41,16 @@ public class Vuelo {
 		int capacidad = this.avion.getCapacidad(); 
 		
 		if (capacidad < this.tiquetes.size() + cantidad) {
-			throw new VueloSobrevendidoException("No hay suficientes tiquetes");
+			throw new VueloSobrevendidoException(this);
 		} else {
 			int tarifa = calculadora.calcularTarifa(this, cliente);
-			
-			Tiquete tiquete = GeneradorTiquetes.generarTiquete(this, cliente, tarifa);
-			GeneradorTiquetes.registrarTiquete(tiquete);
-			cliente.agregarTiquete(tiquete);
-			
-			String codigo  = tiquete.getCodigo();
-			this.tiquetes.put(codigo, tiquete);
-			
-			return tarifa*cantidad;
+			for (int i = 0; i < cantidad; i++) {
+			    Tiquete tiquete = GeneradorTiquetes.generarTiquete(this, cliente, tarifa);
+			    GeneradorTiquetes.registrarTiquete(tiquete);
+			    cliente.agregarTiquete(tiquete);
+			    this.tiquetes.put(tiquete.getCodigo(), tiquete);
+			}
+			return tarifa * cantidad;
 		}
 	}
 

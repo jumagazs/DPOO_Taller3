@@ -17,6 +17,7 @@ import uniandes.dpoo.aerolinea.persistencia.IPersistenciaAerolinea;
 import uniandes.dpoo.aerolinea.persistencia.IPersistenciaTiquetes;
 import uniandes.dpoo.aerolinea.persistencia.TipoInvalidoException;
 import uniandes.dpoo.aerolinea.tiquetes.Tiquete;
+import uniandes.dpoo.aerolinea.modelo.tarifas.*;
 
 /**
  * En esta clase se organizan todos los aspectos relacionados con una Aerolínea.
@@ -220,6 +221,9 @@ public class Aerolinea
     public void cargarAerolinea( String archivo, String tipoArchivo ) throws TipoInvalidoException, IOException, InformacionInconsistenteException
     {
         // TODO implementar
+        IPersistenciaAerolinea cargador = CentralPersistencia.getPersistenciaAerolinea(tipoArchivo);
+        cargador.cargarAerolinea(archivo, this);
+
     }
 
     /**
@@ -232,6 +236,8 @@ public class Aerolinea
     public void salvarAerolinea( String archivo, String tipoArchivo ) throws TipoInvalidoException, IOException
     {
         // TODO implementar
+        IPersistenciaAerolinea cargador = CentralPersistencia.getPersistenciaAerolinea(tipoArchivo);
+        cargador.salvarAerolinea(archivo, this);
     }
 
     /**
@@ -279,9 +285,46 @@ public class Aerolinea
      * @param nombreAvion El nombre del avión que realizará el vuelo
      * @throws Exception Lanza esta excepción si hay algún problema con los datos suministrados
      */
-    public void programarVuelo( String fecha, String codigoRuta, String nombreAvion ) throws Exception
-    {
-        // TODO Implementar el método
+    public void programarVuelo(String fecha, String codigoRuta, String nombreAvion) throws Exception {
+    	//TODO
+
+        Ruta ruta = getRuta(codigoRuta);
+        if (ruta == null) {
+            throw new Exception("No existe una ruta con código: " + codigoRuta);
+        }
+
+        Avion avionSeleccionado = null;
+        for (Avion avion : aviones) {
+            if (avion.getNombre().equals(nombreAvion)) {
+                avionSeleccionado = avion;
+                break;
+            }
+        }
+
+        if (avionSeleccionado == null) {
+            throw new Exception("No existe un avión con nombre: " + nombreAvion);
+        }
+
+        int salidaNueva = Ruta.getMinutos(ruta.getHoraSalida()) + 60 * Ruta.getHoras(ruta.getHoraSalida());
+        int llegadaNueva = Ruta.getMinutos(ruta.getHoraLlegada()) + 60 * Ruta.getHoras(ruta.getHoraLlegada());
+
+        for (Vuelo vuelo : vuelos) {
+            if (vuelo.getFecha().equals(fecha) &&
+                vuelo.getAvion().getNombre().equals(nombreAvion)) {
+
+                Ruta r = vuelo.getRuta();
+
+                int salida = Ruta.getMinutos(r.getHoraSalida()) + 60 * Ruta.getHoras(r.getHoraSalida());
+                int llegada = Ruta.getMinutos(r.getHoraLlegada()) + 60 * Ruta.getHoras(r.getHoraLlegada());
+
+                if (salidaNueva < llegada && llegadaNueva > salida) {
+                    throw new Exception("El avión no está disponible");
+                }
+            }
+        }
+
+        Vuelo nuevoVuelo = new Vuelo(ruta, fecha, avionSeleccionado);
+        vuelos.add(nuevoVuelo);
     }
 
     /**
@@ -302,7 +345,36 @@ public class Aerolinea
     public int venderTiquetes( String identificadorCliente, String fecha, String codigoRuta, int cantidad ) throws VueloSobrevendidoException, Exception
     {
         // TODO Implementar el método
-        return -1;
+    	
+        Cliente cliente = getCliente(identificadorCliente);
+        if (cliente == null) {
+            throw new Exception("No existe un cliente con identificador: " + identificadorCliente);
+        }
+        
+        Vuelo vuelo = getVuelo(codigoRuta, fecha);
+        if (vuelo == null) {
+            throw new Exception("No existe un vuelo con ruta " + codigoRuta + 
+                              " en la fecha " + fecha);
+        }
+        
+        CalculadoraTarifas calculadora;
+       
+        String[] partes = fecha.split("-");
+        int mes = Integer.parseInt(partes[1]);
+        
+        // Temporada baja: meses 1-5 y 9-11
+        if ((mes >= 1 && mes <= 5) || (mes >= 9 && mes <= 11)) {
+              calculadora = new CalculadoraTarifasTemporadaBaja();
+        } else {
+    
+             calculadora = new CalculadoraTarifasTemporadaAlta();
+        }
+        
+
+        int valorTotal = vuelo.venderTiquetes(cliente, calculadora, cantidad);
+        
+        return valorTotal;
+
     }
 
     /**
@@ -313,7 +385,13 @@ public class Aerolinea
     public void registrarVueloRealizado( String fecha, String codigoRuta )
     {
         // TODO Implementar el método
-    	Vuelo vuelo = getVuelo(codigoRuta, fecha);
+        Vuelo vuelo = getVuelo(codigoRuta, fecha);
+        if (vuelo != null) {
+            for (Tiquete tiquete : vuelo.getTiquetes().values()) {
+                Cliente cliente = tiquete.getCliente();
+                cliente.usarTiquetes(vuelo);
+            }
+        }
     }
 
     /**
@@ -329,7 +407,7 @@ public class Aerolinea
     	for (Tiquete tiquete: tiquetesSinUsar) {
     		saldo += tiquete.getTarifa();
     	}
-        return saldo; //TODO SALDO a STRING
+        return String.valueOf(saldo); 
     }
 
 }

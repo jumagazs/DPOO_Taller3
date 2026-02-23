@@ -32,13 +32,15 @@ public abstract class Cliente {
 	public abstract String getIdentificador();
 	public abstract String getTipoCliente();
 	
-	void usarTiquetes(Vuelo vuelo) { 
+	public void usarTiquetes(Vuelo vuelo) { 
 		
-		for(Tiquete tiquete:vuelo.getTiquetes().values()) {
-			this.tiquetesSinUsar.remove(tiquete);
-			this.tiquetesUsados.add(tiquete);
-			tiquete.marcarComoUsado();
-		}
+	    for(Tiquete tiquete : vuelo.getTiquetes().values()) {
+	        if (tiquete.getCliente() == this) {  // solo los tiquetes de este cliente
+	            this.tiquetesSinUsar.remove(tiquete);
+	            this.tiquetesUsados.add(tiquete);
+	            tiquete.marcarComoUsado();
+	        }
+	    }
 		
 		
 	}

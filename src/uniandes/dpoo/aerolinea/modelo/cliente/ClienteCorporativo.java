@@ -7,7 +7,7 @@ import org.json.JSONObject;
  */
 public class ClienteCorporativo extends Cliente
 {
-    // TODO completar
+    
 	
 	static String CORPORATIVO = "Corporativo";
 	static int GRANDE = 1;

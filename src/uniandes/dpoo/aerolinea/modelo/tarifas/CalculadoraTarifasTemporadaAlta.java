@@ -4,11 +4,11 @@ import uniandes.dpoo.aerolinea.modelo.Vuelo;
 import uniandes.dpoo.aerolinea.modelo.*;
 import uniandes.dpoo.aerolinea.modelo.cliente.Cliente;
 
-public class CalculadoraTarifasTemportadaAlta extends CalculadoraTarifas {
+public class CalculadoraTarifasTemporadaAlta extends CalculadoraTarifas {
 	
 	protected int COSTO_POR_KM = 1000;
 	
-	public CalculadoraTarifasTemportadaAlta() {
+	public CalculadoraTarifasTemporadaAlta() {
 	}
 
 	@Override

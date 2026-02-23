@@ -2,6 +2,7 @@ package uniandes.dpoo.aerolinea.modelo;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.HashMap;
 
 import uniandes.dpoo.aerolinea.exceptions.AeropuertoDuplicadoException;
 
@@ -14,25 +15,27 @@ public class Aeropuerto
 {
     // TODO completar
     private String codigo;
-    private static Set<String> codigosUtilizados = new HashSet<String>();
+    private static HashMap<String,Aeropuerto> codigosUtilizados = new HashMap<String,Aeropuerto>();
     private double latitud;
     private double longitud;
     private String nombre;
     private String nombreCiudad;
-    private static int RADIO_TERRESTRE;
+    private static int RADIO_TERRESTRE = 6371;
     
     
     
 
-    public Aeropuerto(String nombre, String codigo,  String nombreCiudad, double latitud, double longitud ) {
-		super();
+    public Aeropuerto(String nombre, String codigo,  String nombreCiudad, double latitud, double longitud ) throws AeropuertoDuplicadoException {
+        if (codigosUtilizados.containsKey(codigo)) {
+            throw new AeropuertoDuplicadoException(codigo);
+        }
 		this.codigo = codigo;
 		this.latitud = latitud;
 		this.longitud = longitud;
 		this.nombre = nombre;
 		this.nombreCiudad = nombreCiudad;
 		
-		codigosUtilizados.add(codigo);
+		codigosUtilizados.put(codigo,this);
 		
 	}
 
@@ -93,6 +96,9 @@ public class Aeropuerto
 		return nombreCiudad;
 	}
     
+	public static Aeropuerto getAeropuerto(String codigo) {
+	    return codigosUtilizados.get(codigo);
+	}
     
 
 }

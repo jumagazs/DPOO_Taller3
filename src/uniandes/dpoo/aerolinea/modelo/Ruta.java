@@ -70,9 +70,11 @@ public class Ruta
 	}
     
 	public int getDuracion() {
-		int salida = getMinutos(this.horaSalida);
-		int llegada = getMinutos(this.horaLlegada);
-		return llegada - salida;
+		int salidaMins = getMinutos(this.horaSalida);
+		int llegadaMins = getMinutos(this.horaLlegada);
+		int salidaHor = 60*getHoras(this.horaSalida);
+		int llegadaHor = 60*getHoras(this.horaLlegada);
+		return llegadaMins + llegadaHor - salidaMins - salidaHor;
 	}
     
 }
